@@ -1,24 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { shallowEqual } from 'react-redux';
 
 import { fetchContext } from 'flavours/glitch/actions/statuses_typed';
 import { useVisibility } from 'flavours/glitch/hooks/useVisibility';
-import type { Status } from 'flavours/glitch/models/status';
-import { makeGetStatus } from 'flavours/glitch/selectors';
 import { getDescendantsIds } from 'flavours/glitch/selectors/contexts';
-import type { RootState } from 'flavours/glitch/store';
+import { selectStatusFilters } from 'flavours/glitch/selectors/filters';
+import { selectStatusLoadingState } from 'flavours/glitch/selectors/statuses';
 import { useAppDispatch, useAppSelector } from 'flavours/glitch/store';
 
 import { LoadMore } from './load_more';
 import { Status as StatusComponent } from './status';
 import type { StatusContainerProps } from './status/types';
 import classes from './status_with_comments.module.scss';
-
-type StatusSelector = (
-  state: RootState,
-  props: Pick<StatusContainerProps, 'id' | 'contextType'>,
-) => Status | null;
 
 const CommentReplies = ({
   id,
@@ -29,15 +23,19 @@ const CommentReplies = ({
   id: string;
   depth?: number;
 }) => {
-  const getStatus = useMemo(() => makeGetStatus() as StatusSelector, []);
-  const replies = useAppSelector(
-    (state) =>
-      getDescendantsIds(state, id)
-        .filter((replyId) => state.contexts.inReplyTos[replyId] === id)
-        .map((replyId) => getStatus(state, { id: replyId, contextType }))
-        .filter((status) => status !== null),
-    shallowEqual,
-  );
+  const replies = useAppSelector((state) => {
+    if (selectStatusFilters(state, { statusId: id, contextType }).filterAction)
+      return [];
+
+    return getDescendantsIds(state, id)
+      .filter((replyId) => state.contexts.inReplyTos[replyId] === id)
+      .map(
+        (replyId) =>
+          selectStatusLoadingState(state, { statusId: replyId, contextType })
+            .status,
+      )
+      .filter((status) => status !== null);
+  }, shallowEqual);
   const [showAll, setShowAll] = useState(false);
   const showMore = useCallback(() => {
     setShowAll(true);
@@ -48,7 +46,7 @@ const CommentReplies = ({
   return (
     <div className={classes.comments}>
       {(showAll ? replies : replies.slice(0, 3)).map((reply) => {
-        const replyId = reply.get('id') as string;
+        const replyId = reply.id;
         return (
           <div className={classes.root} key={replyId}>
             <StatusComponent
@@ -56,7 +54,7 @@ const CommentReplies = ({
               contextType={contextType}
               scrollKey={scrollKey}
             />
-            {depth < 2 && !reply.get('matched_filters') && (
+            {depth < 2 && (
               <CommentReplies
                 id={replyId}
                 depth={depth + 1}
@@ -74,13 +72,17 @@ const CommentReplies = ({
 
 export const StatusWithComments = (props: StatusContainerProps) => {
   const dispatch = useAppDispatch();
-  const getStatus = useMemo(() => makeGetStatus() as StatusSelector, []);
-  const status = useAppSelector((state) => getStatus(state, props));
-  const original = (status?.get('reblog') as Status | null) ?? status;
-  const statusId = original?.get('id') as string | undefined;
-  const repliesCount = original?.get('replies_count') as number | undefined;
-  const showComments =
-    !!original && !original.get('matched_filters') && !props.hidden;
+  const selectorProps = { statusId: props.id, contextType: props.contextType };
+  const { status } = useAppSelector((state) =>
+    selectStatusLoadingState(state, selectorProps),
+  );
+  const { filterAction } = useAppSelector((state) =>
+    selectStatusFilters(state, selectorProps),
+  );
+  const original = status?.reblog ?? status;
+  const statusId = original?.id;
+  const repliesCount = original?.replies_count;
+  const showComments = !!original && !filterAction && !props.hidden;
   const { isIntersecting, observedRef } = useVisibility();
   const lastRequest = useRef<string | undefined>(undefined);
 
