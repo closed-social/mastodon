@@ -11,9 +11,9 @@ import type { RootState } from 'flavours/glitch/store';
 import { useAppDispatch, useAppSelector } from 'flavours/glitch/store';
 
 import { LoadMore } from './load_more';
-import type { StatusQuoteManagerProps } from './status/legacy/quoted';
-import { StatusQuoteManager } from './status/legacy/quoted';
+import { Status as StatusComponent } from './status';
 import type { StatusContainerProps } from './status/types';
+import classes from './status_with_comments.module.scss';
 
 type StatusSelector = (
   state: RootState,
@@ -25,7 +25,8 @@ const CommentReplies = ({
   depth = 1,
   contextType,
   scrollKey,
-}: Pick<StatusQuoteManagerProps, 'id' | 'contextType' | 'scrollKey'> & {
+}: Pick<StatusContainerProps, 'contextType' | 'scrollKey'> & {
+  id: string;
   depth?: number;
 }) => {
   const getStatus = useMemo(() => makeGetStatus() as StatusSelector, []);
@@ -45,16 +46,15 @@ const CommentReplies = ({
   if (replies.length === 0) return null;
 
   return (
-    <div className='status__comments'>
+    <div className={classes.comments}>
       {(showAll ? replies : replies.slice(0, 3)).map((reply) => {
         const replyId = reply.get('id') as string;
         return (
-          <div className='status-with-comments' key={replyId}>
-            <StatusQuoteManager
+          <div className={classes.root} key={replyId}>
+            <StatusComponent
               id={replyId}
               contextType={contextType}
               scrollKey={scrollKey}
-              avatarSize={30}
             />
             {depth < 2 && !reply.get('matched_filters') && (
               <CommentReplies
@@ -72,7 +72,7 @@ const CommentReplies = ({
   );
 };
 
-export const StatusWithComments = (props: StatusQuoteManagerProps) => {
+export const StatusWithComments = (props: StatusContainerProps) => {
   const dispatch = useAppDispatch();
   const getStatus = useMemo(() => makeGetStatus() as StatusSelector, []);
   const status = useAppSelector((state) => getStatus(state, props));
@@ -99,8 +99,8 @@ export const StatusWithComments = (props: StatusQuoteManagerProps) => {
   if (!original) return null;
 
   return (
-    <div className='status-with-comments' ref={observedRef}>
-      <StatusQuoteManager {...props} />
+    <div className={classes.root} ref={observedRef}>
+      <StatusComponent {...props} />
       {showComments && statusId && (
         <CommentReplies
           key={statusId}

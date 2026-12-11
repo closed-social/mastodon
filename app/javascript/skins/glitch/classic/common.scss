@@ -7,7 +7,8 @@ html:not([data-color-scheme]) {
   --base-color-bg-desktop: #191b22;
   --base-color-fg: #fff;
   --base-color-fg-on-accent: #fff;
-  --base-color-accent: #8c8dff;
+  --base-color-fg-accent: #8c8dff;
+  --base-color-bg-accent: #8c8dff;
   --base-color-danger: var(--color-red-300);
   --base-highlight-strength: 5%;
   --color-bg-secondary: #313543;

@@ -6,28 +6,16 @@ import { LOCAL_SETTING_CHANGE, LOCAL_SETTING_DELETE } from 'flavours/glitch/acti
 import { STORE_HYDRATE } from 'flavours/glitch/actions/store';
 
 const initialState = ImmutableMap({
-  fullwidth_columns: false,
-  stretch   : true,
-  side_arm  : 'none',
-  side_arm_reply_mode : 'restrict',
-  show_reply_count : true,
-  always_show_spoilers_field: false,
   confirm_boost_missing_media_description: false,
   confirm_before_clearing_draft: true,
   prepend_cw_re: true,
   preselect_on_reply: true,
   inline_preview_cards: true,
-  hicolor_privacy_icons: false,
-  show_content_type_choice: true,
   tag_misleading_links: true,
   rewrite_mentions: 'no',
-  content_warnings : ImmutableMap({
-    filter       : null,
-    shared_state : false,
-  }),
   media     : ImmutableMap({
-    letterbox        : false,
-    fullwidth        : false,
+    letterbox        : true,
+    fullwidth        : true,
     reveal_behind_cw : false,
     pop_in_player    : true,
     pop_in_position  : 'right',
@@ -37,10 +25,10 @@ const initialState = ImmutableMap({
     tab_badge     : true,
   }),
   status_icons : ImmutableMap({
-    language:   false,
+    language:   true,
     reply:      true,
     local_only: true,
-    media:      false,
+    media:      true,
     visibility: true,
   }),
   show_published_toast: true,

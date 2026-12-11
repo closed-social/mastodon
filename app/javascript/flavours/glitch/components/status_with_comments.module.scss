@@ -1,0 +1,40 @@
+.root {
+  border-bottom: 1px solid var(--color-border-primary);
+
+  > article {
+    border-bottom: 0;
+  }
+}
+
+.comments {
+  --fs-15: 14px;
+
+  margin-inline-start: 25px;
+  margin-bottom: 15px;
+  border-inline-start: 1px solid var(--color-border-primary);
+
+  > .root > article {
+    --avatar-size: 30px;
+
+    > header > div {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+  }
+
+  > :global(.load-more) {
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .comments {
+    margin-inline-start: 30px;
+    margin-bottom: 0;
+    border-inline-start: 0;
+
+    > .root,
+    > :global(.load-more) {
+      border-bottom: 0;
+    }
+  }
+}
